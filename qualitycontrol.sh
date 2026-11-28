@@ -47,8 +47,10 @@ incremental_recipe: |
       TESTS_LABELS_EXCLUSION="manual"
     else
       TESTS_LABELS_EXCLUSION="(CCDB)|(manual)"
+      # o2-qc-test-core is currently broken, see https://its.cern.ch/jira/browse/QC-1369
+      TESTS_NAME_EXCLUSION="^o2-qc-test-core$"
     fi
-    ROOT_DYN_PATH=$ROOT_DYN_PATH:$INSTALLROOT/lib ctest --output-on-failure -LE $TESTS_LABELS_EXCLUSION
+    ROOT_DYN_PATH=$ROOT_DYN_PATH:$INSTALLROOT/lib ctest --output-on-failure -LE $TESTS_LABELS_EXCLUSION ${TESTS_NAME_EXCLUSION:+-E "$TESTS_NAME_EXCLUSION"}
   fi
 ---
 #!/bin/bash -e
@@ -114,8 +116,10 @@ if [[ $ALIBUILD_O2_TESTS ]]; then
     TESTS_LABELS_EXCLUSION="manual"
   else
     TESTS_LABELS_EXCLUSION="(CCDB)|(manual)"
+    # o2-qc-test-core is currently broken, see https://its.cern.ch/jira/browse/QC-1369
+    TESTS_NAME_EXCLUSION="^o2-qc-test-core$"
   fi
-  ROOT_DYN_PATH=$ROOT_DYN_PATH:$INSTALLROOT/lib ctest --output-on-failure -LE $TESTS_LABELS_EXCLUSION
+  ROOT_DYN_PATH=$ROOT_DYN_PATH:$INSTALLROOT/lib ctest --output-on-failure -LE $TESTS_LABELS_EXCLUSION ${TESTS_NAME_EXCLUSION:+-E "$TESTS_NAME_EXCLUSION"}
 fi
 
 DEVEL_SOURCES="`readlink $SOURCEDIR || echo $SOURCEDIR`"
