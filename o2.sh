@@ -323,8 +323,8 @@ module load BASE/1.0 \\
             VMC/$VMC_VERSION-$VMC_REVISION                                                          \\
             ${BOOST_REVISION:+boost/$BOOST_VERSION-$BOOST_REVISION}                                 \\
             FairLogger/$FAIRLOGGER_VERSION-$FAIRLOGGER_REVISION                                     \\
-            generators/$GENERATORS_VERSION-$GENERATORS_REVISION                                     \\
-            simulation/$SIMULATION_VERSION-$SIMULATION_REVISION                                     \\
+            ${GENERATORS_REVISION:+generators/$GENERATORS_VERSION-$GENERATORS_REVISION}             \\
+            ${SIMULATION_REVISION:+simulation/$SIMULATION_VERSION-$SIMULATION_REVISION}             \\
             ${DDS_REVISION:+DDS/$DDS_VERSION-$DDS_REVISION}                                         \\
             ${GCC_TOOLCHAIN_REVISION:+GCC-Toolchain/$GCC_TOOLCHAIN_VERSION-$GCC_TOOLCHAIN_REVISION} \\
             ${VC_REVISION:+Vc/$VC_VERSION-$VC_REVISION}                                             \\
