@@ -1,6 +1,6 @@
 package: GCC-Toolchain
 version: "%(tag_basename)s"
-tag: v15.3.0-alice2
+tag: v16.2.0-alice1
 license: GPL-3.0
 source: https://github.com/alisw/gcc-toolchain
 prepend_path:
@@ -15,6 +15,7 @@ prefer_system_check: |
   set -e
   which gfortran || { echo "gfortran missing"; exit 1; }
   case $REQUESTED_VERSION in
+    v16*) MIN_GCC_VERSION=160200 ;;
     v15*) MIN_GCC_VERSION=150300 ;;
     v14*) MIN_GCC_VERSION=140200 ;;
     v13*) MIN_GCC_VERSION=130200 ;;
