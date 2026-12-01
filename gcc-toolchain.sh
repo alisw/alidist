@@ -2,7 +2,7 @@ package: GCC-Toolchain
 version: "%(tag_basename)s"
 tag: v16.2.0-alice1
 license: GPL-3.0
-source: https://github.com/alisw/gcc-toolchain
+source: https://github.com/davidrohr/gcc-toolchain
 prepend_path:
   "LD_LIBRARY_PATH": "$GCC_TOOLCHAIN_ROOT/lib64"
   "PATH": "$GCC_TOOLCHAIN_ROOT/libexec/bin"
