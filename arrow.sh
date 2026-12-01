@@ -1,6 +1,6 @@
 package: arrow
-version: "v25.0.0-alice"
-tag: apache-arrow-25.0.0-alice3
+version: "v26.0.1-alice"
+tag: apache-arrow-26.0.1-alice1
 source: https://github.com/alisw/arrow.git
 requires:
   - boost
@@ -8,6 +8,7 @@ requires:
   - Clang
   - protobuf
   - utf8proc
+  - uriparser
   - OpenSSL:(?!osx)
   - xsimd
 license: Apache-2.0
@@ -75,11 +76,11 @@ mkdir -p ./src_tmp
 rsync -a --chmod=ug=rwX --exclude='**/.git' --delete --delete-excluded "$SOURCEDIR/" ./src_tmp/
 case $ARCHITECTURE in
   osx*)
-   # use compatible llvm@22 from brew, if available. This
+   # use compatible llvm@23 from brew, if available. This
    # must match the prefer_system_check in clang.sh
    CLANG_EXECUTABLE="${CLANG_REVISION:+$CLANG_ROOT/bin-safe/clang}"
-   if [[ -z "${CLANG_EXECUTABLE}" ]] && brew --prefix --installed llvm@22 > /dev/null 2>&1; then
-     CLANG_EXECUTABLE="$(brew --prefix llvm@22)/bin/clang"
+   if [[ -z "${CLANG_EXECUTABLE}" ]] && brew --prefix --installed llvm@23 > /dev/null 2>&1; then
+     CLANG_EXECUTABLE="$(brew --prefix llvm@23)/bin/clang"
    fi
    ;;
   *)
@@ -120,6 +121,7 @@ cmake ./src_tmp/cpp                                                             
       -DCMAKE_INSTALL_LIBDIR="lib"                                                                  \
       -DARROW_WITH_LZ4=ON                                                                           \
       ${RAPIDJSON_ROOT:+-DRapidJSON_ROOT="$RAPIDJSON_ROOT"}                                         \
+      ${URIPARSER_ROOT:+-Duriparser_ROOT="$URIPARSER_ROOT"}                                         \
       ${RE2_ROOT:+-DRE2_ROOT="$RE2_ROOT"}                                                           \
       ${PROTOBUF_ROOT:+-DProtobuf_LIBRARY="$PROTOBUF_ROOT/lib/libprotobuf.$SONAME"}                 \
       ${PROTOBUF_ROOT:+-DProtobuf_LITE_LIBRARY="$PROTOBUF_ROOT/lib/libprotobuf-lite.$SONAME"}       \
