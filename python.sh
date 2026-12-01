@@ -47,6 +47,12 @@ prefer_system_replacement_specs:
       PYTHON_REVISION: ""
 ---
 rsync -av --exclude '**/.git' $SOURCEDIR/ $BUILDDIR/
+# OpenSSL 4 has opaque ASN1_STRING types: use the accessors (available since OpenSSL 1.1.0)
+sed -i -e 's/name->d\.ip->length/ASN1_STRING_length(name->d.ip)/g'                                      \
+       -e 's/unsigned char \*p = name->d\.ip->data;/const unsigned char *p = ASN1_STRING_get0_data(name->d.ip);/' \
+       -e 's/(char \*)uri->data/(const char *)ASN1_STRING_get0_data(uri)/'                              \
+       -e 's/uri->length)/ASN1_STRING_length(uri))/'                                                    \
+       -e 's|^/\* OpenSSL API 1.1.0+ does not include version methods \*/$|#if OPENSSL_VERSION_NUMBER >= 0x40000000L /* OpenSSL 4 removed the version-specific methods */\n#define OPENSSL_NO_SSL3\n#define OPENSSL_NO_SSL3_METHOD\n#define OPENSSL_NO_TLS1_METHOD\n#define OPENSSL_NO_TLS1_1_METHOD\n#define OPENSSL_NO_TLS1_2_METHOD\n#endif\n&|' Modules/_ssl.c
 
 # According to cmsdist, this is required to pick up our own version
 export LIBFFI_ROOT
