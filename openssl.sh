@@ -1,9 +1,9 @@
 package: OpenSSL
-version: v1.1.1m
-tag: OpenSSL_1_1_1m
+version: v4.1.0
+tag: openssl-4.1.0
 license: Apache-2.0
 source: https://github.com/openssl/openssl
-prefer_system: (?!slc5|slc6)
+prefer_system: .*
 prefer_system_check: |
   #!/bin/bash -e
   case $(uname) in
@@ -13,8 +13,8 @@ prefer_system_check: |
   cc -x c - ${prefix:+"-I$prefix/include"} -c -o /dev/null <<\EOF
   #include <openssl/bio.h>
   #include <openssl/opensslv.h>
-  #if OPENSSL_VERSION_NUMBER < 0x10101000L
-  #error "System's OpenSSL cannot be used: we need OpenSSL >= 1.1.1 for the Python ssl module. We are going to compile our own version."
+  #if OPENSSL_VERSION_NUMBER < 0x30000000L
+  #error "System's OpenSSL cannot be used: we need OpenSSL >= 3.0. We are going to compile our own version."
   #endif
   int main() { }
   EOF
@@ -28,25 +28,16 @@ prepend_path:
 #!/bin/bash -e
 
 rsync -av --delete --exclude="**/.git" "$SOURCEDIR/" .
-case ${PKG_VERSION} in
-  v1.1*)
-    OPTS=""
-    OPENSSLDIRPREFIX="" ;;
-  *)
-    OPTS="no-krb5"
-    OPENSSLDIRPREFIX="etc/ssl"
-  ;;
-esac
 
 ./config --prefix="$INSTALLROOT"                   \
-         --openssldir="$INSTALLROOT/$OPENSSLDIRPREFIX"       \
+         --openssldir="$INSTALLROOT/etc/ssl"       \
          --libdir=lib                              \
          zlib                                      \
          no-idea                                   \
          no-mdc2                                   \
          no-rc5                                    \
          no-asm                                    \
-         ${OPTS}                                   \
+         no-docs                                   \
          shared                                    \
          -fno-strict-aliasing                      \
          -L"$INSTALLROOT/lib"                      \
