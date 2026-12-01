@@ -46,7 +46,17 @@ export CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH=OFF
 CMAKE_PREFIX_PATH="$ABSEIL_ROOT/cmake:$PROTOBUF_ROOT/cmake${C_ARES_ROOT:+:$C_ARES_ROOT}"
 [[ $C_ARES_ROOT ]] && CMAKE_PREFIX_PATH="$CMAKE_PREFIX_PATH:$C_ARES_ROOT"
 
-cmake "$SOURCEDIR"                                                                                          \
+# OpenSSL 4 returns const pointers from the X509 getters and has opaque ASN1_STRING types: patch a copy of the sources
+rsync -a --delete --exclude '**/.git' "$SOURCEDIR/" ./src/
+sed -i -E -e 's/= (X509_get_subject_name|X509_get_issuer_name|X509_CRL_get_issuer)\(([a-z_]+)\);/= const_cast<X509_NAME*>(\1(\2));/' \
+          -e 's/= X509_NAME_get_entry\(([a-z_, ]+)\);/= const_cast<X509_NAME_ENTRY*>(X509_NAME_get_entry(\1));/'                     \
+          -e 's/= X509_NAME_ENTRY_get_data\(([a-z_]+)\);/= const_cast<ASN1_STRING*>(X509_NAME_ENTRY_get_data(\1));/'                  \
+          -e 's/= X509_EXTENSION_get_data\((X509_(CRL_)?get_ext\([a-z_, ]+\))\);/= const_cast<ASN1_OCTET_STRING*>(X509_EXTENSION_get_data(\1));/' \
+          -e 's/subject_alt_name->d\.iPAddress->length/ASN1_STRING_length(subject_alt_name->d.iPAddress)/'                           \
+          -e 's/subject_alt_name->d\.iPAddress->data/ASN1_STRING_get0_data(subject_alt_name->d.iPAddress)/'                          \
+       ./src/src/core/credentials/transport/tls/grpc_tls_crl_provider.cc ./src/src/core/tsi/ssl_transport_security.cc ./src/src/core/tsi/ssl_transport_security_utils.cc
+
+cmake ./src                                                                                                \
   -G Ninja 					                                                                                \
   ${CXXSTD:+-DCMAKE_CXX_STANDARD=$CXXSTD}                                                                   \
   -DCMAKE_INSTALL_PREFIX=$INSTALLROOT                                                                       \
