@@ -1,6 +1,6 @@
 package: jemalloc
 version: "v%(commit_hash)s"
-tag: 5.1.0
+tag: 5.4.0
 license: BSD-2-Clause
 source: https://github.com/jemalloc/jemalloc
 build_requires:
