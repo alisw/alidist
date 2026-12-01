@@ -47,6 +47,7 @@ prefer_system_check: |
       else
         ALIBUILD_O2_FORCE_GPU=1
       fi
+      ALIBUILD_O2_FORCE_GPU_POCL=1
     fi
     if [[ ${ALIBUILD_O2_FORCE_GPU} == "force" ]]; then
       ALIBUILD_O2_FORCE_GPU=1
@@ -96,6 +97,10 @@ prefer_system_check: |
         add_setting 'if [[ -z ${OPENCL_ROOT} ]]; then echo "ERROR: OpenCL ROOT NOT SET!"; exit 1; fi'
         add_setting "export O2_GPU_OPENCL_AVAILABLE=1"
         add_feature - opencl
+        if [[ ${ALIBUILD_O2_FORCE_GPU_POCL} == 1 ]]; then
+          echo "alibuild_system_replace_requires: pocl"
+          add_feature - pocl
+        fi
       fi
       break
     fi
