@@ -1,6 +1,6 @@
 package: o2codechecker
-version: v22.1.8-alice1
-tag: v22.1.8-alice1
+version: v23.1.6-alice1
+tag: v23.1.6-alice1
 requires:
   - Clang:(?!osx*)
 license: GPL-3.0
@@ -16,9 +16,9 @@ incremental_recipe: |
 #!/bin/bash -e
 case $ARCHITECTURE in
   osx*)
-    # use compatible llvm@20 from brew, if available. This
+    # use compatible llvm@23 from brew, if available. This
     # must match the prefer_system_check in clang.sh
-    CLANG_ROOT=`brew --prefix llvm@20`
+    CLANG_ROOT=`brew --prefix llvm@23`
   ;;
     *) ;;
 esac
