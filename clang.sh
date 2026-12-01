@@ -1,7 +1,7 @@
 package: Clang
 version: "v23.1.6"
 tag: "llvmorg-23.1.6-alice1"
-source: https://github.com/alisw/llvm-project-reduced
+source: https://github.com/davidrohr/llvm-project-reduced
 requires:
   - "GCC-Toolchain:(?!osx)"
 license: Apache-2.0
