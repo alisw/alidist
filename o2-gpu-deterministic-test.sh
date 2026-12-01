@@ -64,12 +64,28 @@ mkdir -p "$BUILDDIR/gpu-standalone-test/build" "$BUILDDIR/gpu-standalone-test/in
 # Download only the files used by this test, before spending time compiling.
 DATA_DIR=${O2GPUCI_DATA_DIR:-}
 if [[ -z $DATA_DIR ]]; then
-  for TOKEN_FILE in "${JALIEN_TOKEN_CERT:-}" "${JALIEN_TOKEN_KEY:-}"; do
-    if [[ ! -f $TOKEN_FILE || ! -r $TOKEN_FILE ]]; then
-      echo "O2-GPU-deterministic-test: set JALIEN_TOKEN_CERT and JALIEN_TOKEN_KEY to readable token files." >&2
+  # JALIEN_TOKEN_CERT / JALIEN_TOKEN_KEY may be file paths, or the PEM content
+  # itself (which is how the CI passes them). Content is written to private
+  # files, so alien_cp always gets paths. aliBuild sources this recipe under
+  # `set -x`, so tracing is off while the values are handled: otherwise the
+  # private key would end up in the build log.
+  case $- in *x*) TOKEN_XTRACE=1 ;; *) TOKEN_XTRACE= ;; esac
+  set +x
+  TOKEN_DIR="$BUILDDIR/gpu-standalone-test/token"
+  (umask 077 && mkdir -p "$TOKEN_DIR")
+  for TOKEN_VAR in JALIEN_TOKEN_CERT JALIEN_TOKEN_KEY; do
+    TOKEN_VALUE=${!TOKEN_VAR:-}
+    if [[ $TOKEN_VALUE == *"-----BEGIN "* ]]; then
+      (umask 077 && printf '%s\n' "$TOKEN_VALUE" > "$TOKEN_DIR/$TOKEN_VAR.pem")
+      export "$TOKEN_VAR=$TOKEN_DIR/$TOKEN_VAR.pem"
+    elif [[ -z $TOKEN_VALUE || ! -f $TOKEN_VALUE || ! -r $TOKEN_VALUE ]]; then
+      echo "O2-GPU-deterministic-test: set JALIEN_TOKEN_CERT and JALIEN_TOKEN_KEY to readable token files or to the PEM token content." >&2
+      rm -Rf "$TOKEN_DIR"
       exit 1
     fi
   done
+  unset TOKEN_VALUE
+  if [[ -n $TOKEN_XTRACE ]]; then set -x; fi
   ALIEN_DATA_DIR=${O2GPUCI_ALIEN_DATA_DIR:-/alice/cern.ch/user/a/alienci/gpuci/events/pbpb-10}
   ALIEN_DATA_DIR=${ALIEN_DATA_DIR#alien://}
   if [[ $ALIEN_DATA_DIR != /* ]]; then
@@ -82,9 +98,12 @@ if [[ -z $DATA_DIR ]]; then
     echo "O2-GPU-deterministic-test: downloading ${ALIEN_DATA_DIR%/}/$F"
     if ! alien_cp "alien://${ALIEN_DATA_DIR%/}/$F" "file://$DATA_DIR/$F"; then
       echo "O2-GPU-deterministic-test: ALIEN download failed for $F; check token validity, catalogue access and storage connectivity." >&2
+      rm -Rf "$TOKEN_DIR"
       exit 1
     fi
   done
+  # The token is only needed for the download; do not leave it in BUILDDIR.
+  rm -Rf "$TOKEN_DIR"
 fi
 for F in event.0.dump settings.dump tpczslinkmapping.dump; do
   if [[ ! -s $DATA_DIR/$F ]]; then
