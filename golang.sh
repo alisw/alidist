@@ -1,5 +1,5 @@
 package: golang
-version: "1.25.0"
+version: "1.26.8"
 license: BSD-3-Clause
 build_requires:
   - curl
