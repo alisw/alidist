@@ -1,6 +1,6 @@
 package: Clang
-version: "v22.1.8"
-tag: "llvmorg-22.1.8-alice2"
+version: "v23.1.6"
+tag: "llvmorg-23.1.6-alice1"
 source: https://github.com/alisw/llvm-project-reduced
 requires:
   - "GCC-Toolchain:(?!osx)"
@@ -15,7 +15,7 @@ env:
 prefer_system: (osx.*)
 prefer_system_check: |
   # Must be kept in sync with the arrow.sh check for clang!
-  brew --prefix --installed llvm@22 > /dev/null 2>&1
+  brew --prefix --installed llvm@23 > /dev/null 2>&1
 ---
 #!/bin/bash -e
 
@@ -66,6 +66,8 @@ elif [[ $PKGVERSION == v20.1.* ]]; then
   SPIRV_TRANSLATOR_VERSION="v20.1.3"
 elif [[ $PKGVERSION == v22.1.* ]]; then
   SPIRV_TRANSLATOR_VERSION="v22.1.6"
+elif [[ $PKGVERSION == v23.1.* ]]; then
+  SPIRV_TRANSLATOR_VERSION="v23.1.3"
 else
   SPIRV_TRANSLATOR_VERSION="${PKGVERSION%%.*}.0.0"
 fi
