@@ -1,7 +1,7 @@
 package: lhapdf
 version: "%(tag_basename)s"
-tag: v6.5.2
-source: https://github.com/alisw/LHAPDF
+tag: v6.5.2-alice1
+source: https://github.com/davidrohr/LHAPDF
 requires:
   - "Python"
   - "GCC-Toolchain:(?!osx)"
