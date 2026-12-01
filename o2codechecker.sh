@@ -8,7 +8,7 @@ build_requires:
   - CMake
   - alibuild-recipe-tools
   - ninja
-source: https://github.com/AliceO2Group/O2CodeChecker.git
+source: https://github.com/davidrohr/O2CodeChecker.git
 incremental_recipe: |
   cmake --build . -- ${JOBS:+-j$JOBS} install
   mkdir -p $INSTALLROOT/etc/modulefiles && rsync -a --delete etc/modulefiles/ $INSTALLROOT/etc/modulefiles

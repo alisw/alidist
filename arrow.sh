@@ -1,7 +1,7 @@
 package: arrow
 version: "v26.0.1-alice"
 tag: apache-arrow-26.0.1-alice1
-source: https://github.com/alisw/arrow.git
+source: https://github.com/davidrohr/arrow.git
 requires:
   - boost
   - lz4
