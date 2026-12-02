@@ -60,6 +60,8 @@ case $ARCHITECTURE in
     COMPILER_LD=clang
     SONAME=dylib
     libuuid_soname=a   # on Mac, no .dylib is produced
+    export MAC_OSX_VER=$(sw_vers -productVersion)
+    echo "MAC_OSX_VER = ${MAC_OSX_VER}"
     ;;
 esac
 
@@ -71,6 +73,7 @@ esac
 cd $BUILDDIR
 cmake "${SOURCEDIR}"                                                  \
       --log-level DEBUG                                               \
+      ${MAC_OSX_VER:+"-DMACOSX_DEPLOYMENT_TARGET=${MAC_OSX_VER}"}     \
       ${CMAKE_GENERATOR:+-G "$CMAKE_GENERATOR"}                       \
       -DCMAKE_CXX_COMPILER=$COMPILER_CXX                              \
       -DCMAKE_C_COMPILER=$COMPILER_CC                                 \
