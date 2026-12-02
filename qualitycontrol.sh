@@ -1,6 +1,6 @@
 package: QualityControl
 version: "%(tag_basename)s"
-tag: v1.196.2
+tag: v1.197.0
 requires:
   - boost
   - "GCC-Toolchain:(?!osx)"
