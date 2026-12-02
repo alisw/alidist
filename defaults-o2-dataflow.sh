@@ -6,7 +6,14 @@ env:
   CMAKE_BUILD_TYPE: "RELWITHDEBINFO"
   CXXSTD: "20"
   ENABLE_VMC: 'ON'
-  MACOSX_DEPLOYMENT_TARGET: '26.0'
+  MACOSX_DEPLOYMENT_TARGET: '14.0'
+# Every variable in env is part of every package's hash on every
+# architecture; arch_env (aliBuild >= 2.0.6) applies only where its regex
+# matches, so a macOS-only setting does not rebuild Linux. Older aliBuild
+# versions ignore it and keep the value in env.
+arch_env:
+  "osx.*":
+    MACOSX_DEPLOYMENT_TARGET: '26.0'
 disable:
   - AEGIS
   - AliEn-Runtime
