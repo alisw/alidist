@@ -11,8 +11,9 @@ env:
     pip == 26.0.1; python_version >= '3.9' and python_version < '3.10'
     pip == 26.2.1; python_version >= '3.10'
     setuptools == 59.6.0; python_version < '3.9'
-    setuptools == 82.0.1; python_version >= '3.9' and python_version < '3.12'
-    setuptools == 84.2.1; python_version >= '3.12'
+    # 81.0.0 is the last setuptools with pkg_resources, which e.g. uproot
+    # 4.1.0 imports. Version 70.1 or later is needed by XRootD v6.
+    setuptools == 81.0.0; python_version >= '3.9'
     packaging == 26.3; python_version >= '3.9' and python_version < '3.12'
     packaging == 26.4; python_version >= '3.12'
     wheel == 0.37.1; python_version < '3.9'
