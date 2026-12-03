@@ -73,7 +73,7 @@ esac
 cd $BUILDDIR
 cmake "${SOURCEDIR}"                                                  \
       --log-level DEBUG                                               \
-      ${MAC_OSX_VER:+"-DMACOSX_DEPLOYMENT_TARGET=${MAC_OSX_VER}"}     \
+      ${MAC_OSX_VER:+"-DCMAKE_OSX_DEPLOYMENT_TARGET=${MAC_OSX_VER}"}  \
       ${CMAKE_GENERATOR:+-G "$CMAKE_GENERATOR"}                       \
       -DCMAKE_CXX_COMPILER=$COMPILER_CXX                              \
       -DCMAKE_C_COMPILER=$COMPILER_CC                                 \
