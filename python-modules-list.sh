@@ -106,6 +106,15 @@ env:
 
     # readline is needed by alien.py (xjalienfs)
     gnureadline
+    # The other dependencies of alien.py (xjalienfs), which is installed with
+    # --no-deps: keep in sync with install_requires in its setup.py.
+    # requests is pinned above.
+    async-stagger >= 0.3.1; python_version >= '3.9'
+    humanfriendly; python_version >= '3.9'
+    pyOpenSSL >= 25.0.0; python_version >= '3.9'
+    rich; python_version >= '3.9'
+    websockets >= 15.0.0; python_version >= '3.9'
+    xmltodict; python_version >= '3.9'
 
 build_requires:
   - alibuild-recipe-tools
