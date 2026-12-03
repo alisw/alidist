@@ -10,10 +10,13 @@ env:
     pip == 25.0.1; python_version >= '3.8' and python_version < '3.9'
     pip == 26.0.1; python_version >= '3.9' and python_version < '3.10'
     pip == 26.2.1; python_version >= '3.10'
-    setuptools == 59.6.0; python_version < '3.12'
-    setuptools == 70.0.0; python_version >= '3.12'
-    wheel == 0.37.1; python_version < '3.12'
-    wheel == 0.42.0; python_version >= '3.12'
+    setuptools == 59.6.0; python_version < '3.9'
+    setuptools == 82.0.1; python_version >= '3.9' and python_version < '3.12'
+    setuptools == 84.2.1; python_version >= '3.12'
+    packaging == 26.3; python_version >= '3.9' and python_version < '3.12'
+    packaging == 26.4; python_version >= '3.12'
+    wheel == 0.37.1; python_version < '3.9'
+    wheel == 0.48.0; python_version >= '3.9'
   PIP_REQUIREMENTS: |
     # This is a pip requirements file. For documentation see:
     # https://pip.pypa.io/en/stable/reference/requirements-file-format/
