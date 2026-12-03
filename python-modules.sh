@@ -18,7 +18,15 @@ prefer_system_check: |
   # if we are in a virtualenv, assume people know what they are doing
   # and simply use the virtualenv recipe.
   if [ -n "$VIRTUAL_ENV" ]; then
-    echo "alibuild_system_replace: virtualenv-$(echo $VIRTUAL_ENV | sha256sum --quiet)"
+    # The recipe installs with the python3 in PATH, which need not belong to
+    # $VIRTUAL_ENV (e.g. a venv put first in PATH without activating it). Key
+    # on the venv of that python3, and build our own if it is not in a venv.
+    # The key includes the ABI of extension modules (EXT_SUFFIX, e.g.
+    # .cpython-314-darwin.so), so that recreating the venv at the same path
+    # with another Python version gives another hash to the dependent packages.
+    key=$(python3 -c 'import hashlib, sys, sysconfig; print(hashlib.sha256((sys.prefix + sysconfig.get_config_var("EXT_SUFFIX")).encode()).hexdigest() if sys.prefix != sys.base_prefix else "")')
+    [ -n "$key" ] || exit 1
+    echo "alibuild_system_replace: virtualenv-$key"
     exit 0
   fi
   # If not, either they are using the system python or they are using our own python.
