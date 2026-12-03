@@ -26,7 +26,12 @@ env:
 #!/bin/bash -e
 
 XROOTD_PYTHON=""
-[[ -e ${SOURCEDIR}/bindings ]] && XROOTD_PYTHON=True;
+# Python bindings are in bindings/python up to v5 and in python/ from v6 on.
+[[ -e ${SOURCEDIR}/bindings/python || -e ${SOURCEDIR}/python/CMakeLists.txt ]] && XROOTD_PYTHON=True;
+# The python3 in PATH is the one Python-modules installed into. It is passed
+# to CMake explicitly, since FindPython would otherwise prefer $VIRTUAL_ENV,
+# which can name another venv than the one in PATH (as on the CI builders),
+# and, on macOS, framework installations.
 PYTHON_EXECUTABLE=$(/usr/bin/env python3 -c 'import sys; print(sys.executable)')
 PYTHON_VER=$( ${PYTHON_EXECUTABLE} -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")' )
 
@@ -94,8 +99,8 @@ cmake "${SOURCEDIR}"                                                  \
       ${OPENSSL_ROOT:+-DOPENSSL_INCLUDE_DIRS=$OPENSSL_ROOT/include}   \
       ${OPENSSL_ROOT:+-DOPENSSL_LIBRARIES=$OPENSSL_ROOT/lib/libssl.$SONAME;$OPENSSL_ROOT/lib/libcrypto.$SONAME} \
       ${ZLIB_ROOT:+-DZLIB_ROOT=$ZLIB_ROOT}                            \
-      ${XROOTD_PYTHON:+-DENABLE_PYTHON=ON}                            \
-      ${XROOTD_PYTHON:+-DPython_EXECUTABLE=$PYTHON_EXECUTABLE}        \
+      -DENABLE_PYTHON=${XROOTD_PYTHON:-OFF}                           \
+      -DPython_EXECUTABLE=$PYTHON_EXECUTABLE                          \
       ${XROOTD_PYTHON:+-DPIP_OPTIONS='--force-reinstall --ignore-installed --verbose'}   \
       -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-Wno-error"
 
