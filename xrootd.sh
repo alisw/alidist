@@ -70,7 +70,12 @@ esac
 
 case $ARCHITECTURE in
   osx_x86-64) export ARCHFLAGS="-arch x86_64" ;;
-  osx_arm64) CMAKE_FRAMEWORK_PATH=$(brew --prefix python)/Frameworks ;;
+  osx_arm64)
+    # The Frameworks directory of the Python used, which need not be the one of
+    # brew's default "python" formula. Unset if it is not a framework build.
+    CMAKE_FRAMEWORK_PATH=$(${PYTHON_EXECUTABLE} -c 'import sys; i = sys.base_prefix.find("/Python.framework/"); print(sys.base_prefix[:i] if i > 0 else "")')
+    [[ -n $CMAKE_FRAMEWORK_PATH ]] || unset CMAKE_FRAMEWORK_PATH
+    ;;
 esac
 
 cd $BUILDDIR
