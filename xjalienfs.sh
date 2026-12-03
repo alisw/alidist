@@ -17,7 +17,9 @@ prefer_system: ".*"
 prefer_system_check: |
   # if we are in a virtualenv, assume people know what they are doing
   # and simply use the virtualenv recipe.
-  if [ ! -z $VIRTUAL_ENV ]; then
+  if [ -n "$VIRTUAL_ENV" ]; then
+    # Same condition as Python-modules: the python3 in PATH must be in a venv.
+    python3 -c 'import sys; sys.exit(sys.prefix == sys.base_prefix)' || exit 1
     echo "alibuild_system_replace: virtualenv"
     exit 0
   fi
