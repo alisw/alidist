@@ -1,6 +1,6 @@
 package: O2PDPSuite
 version: "%(tag_basename)s"
-tag: "daily-20261201-0000"
+tag: "async-async-DataRec-2026-v12-slc10-alidist-async-DataRec-2026-v12"
 requires:
   # List important packages separately, even though they're also
   # pulled in by O2sim, so they show up in the dependency list on Monalisa.
