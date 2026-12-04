@@ -1,7 +1,7 @@
 package: XRootD
 version: "%(tag_basename)s"
-tag: "v5.9.8"
-source: https://github.com/xrootd/xrootd
+tag: "v6.2.2-alice1"
+source: https://github.com/alisw/xrootd
 license: LGPLv3
 requires:
   - "OpenSSL:(?!osx)"
@@ -26,7 +26,12 @@ env:
 #!/bin/bash -e
 
 XROOTD_PYTHON=""
-[[ -e ${SOURCEDIR}/bindings ]] && XROOTD_PYTHON=True;
+# Python bindings are in bindings/python up to v5 and in python/ from v6 on.
+[[ -e ${SOURCEDIR}/bindings/python || -e ${SOURCEDIR}/python/CMakeLists.txt ]] && XROOTD_PYTHON=True;
+# The python3 in PATH is the one Python-modules installed into. It is passed
+# to CMake explicitly, since FindPython would otherwise prefer $VIRTUAL_ENV,
+# which can name another venv than the one in PATH (as on the CI builders),
+# and, on macOS, framework installations.
 PYTHON_EXECUTABLE=$(/usr/bin/env python3 -c 'import sys; print(sys.executable)')
 PYTHON_VER=$( ${PYTHON_EXECUTABLE} -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")' )
 
@@ -65,7 +70,12 @@ esac
 
 case $ARCHITECTURE in
   osx_x86-64) export ARCHFLAGS="-arch x86_64" ;;
-  osx_arm64) CMAKE_FRAMEWORK_PATH=$(brew --prefix python)/Frameworks ;;
+  osx_arm64)
+    # The Frameworks directory of the Python used, which need not be the one of
+    # brew's default "python" formula. Unset if it is not a framework build.
+    CMAKE_FRAMEWORK_PATH=$(${PYTHON_EXECUTABLE} -c 'import sys; i = sys.base_prefix.find("/Python.framework/"); print(sys.base_prefix[:i] if i > 0 else "")')
+    [[ -n $CMAKE_FRAMEWORK_PATH ]] || unset CMAKE_FRAMEWORK_PATH
+    ;;
 esac
 
 cd $BUILDDIR
@@ -91,8 +101,8 @@ cmake "${SOURCEDIR}"                                                  \
       ${OPENSSL_ROOT:+-DOPENSSL_INCLUDE_DIRS=$OPENSSL_ROOT/include}   \
       ${OPENSSL_ROOT:+-DOPENSSL_LIBRARIES=$OPENSSL_ROOT/lib/libssl.$SONAME;$OPENSSL_ROOT/lib/libcrypto.$SONAME} \
       ${ZLIB_ROOT:+-DZLIB_ROOT=$ZLIB_ROOT}                            \
-      ${XROOTD_PYTHON:+-DENABLE_PYTHON=ON}                            \
-      ${XROOTD_PYTHON:+-DPython_EXECUTABLE=$PYTHON_EXECUTABLE}        \
+      -DENABLE_PYTHON=${XROOTD_PYTHON:-OFF}                           \
+      -DPython_EXECUTABLE=$PYTHON_EXECUTABLE                          \
       ${XROOTD_PYTHON:+-DPIP_OPTIONS='--force-reinstall --ignore-installed --verbose'}   \
       -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-Wno-error"
 
