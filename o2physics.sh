@@ -1,6 +1,6 @@
 package: O2Physics
 version: "%(tag_basename)s"
-tag: "daily-20261203-0000"
+tag: "daily-20261204-0000"
 requires:
   - O2
   - ONNXRuntime
