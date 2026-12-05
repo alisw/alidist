@@ -32,7 +32,11 @@ prefer_system_replacement_specs:
   "python-brew3.*":
     version: "%(key)s"
     env:
-      PYTHON_ROOT: $(python3 -c 'import sysconfig; print(sysconfig.get_config_var("exec_prefix"))')
+      # sys.prefix, not sysconfig's exec_prefix: in a venv, the latter is the
+      # base installation up to Python 3.13 (the venv from 3.14 on). This file
+      # is sourced again by every package that requires Python, and putting
+      # the base installation's bin first in PATH would hide the venv's python3.
+      PYTHON_ROOT: $(python3 -c 'import sys; print(sys.prefix)')
       PYTHON_REVISION: ""
   "python3.*":
     version: "%(key)s"
@@ -43,6 +47,12 @@ prefer_system_replacement_specs:
       PYTHON_REVISION: ""
 ---
 rsync -av --exclude '**/.git' $SOURCEDIR/ $BUILDDIR/
+# OpenSSL 4 has opaque ASN1_STRING types: use the accessors (available since OpenSSL 1.1.0)
+sed -i -e 's/name->d\.ip->length/ASN1_STRING_length(name->d.ip)/g'                                      \
+       -e 's/unsigned char \*p = name->d\.ip->data;/const unsigned char *p = ASN1_STRING_get0_data(name->d.ip);/' \
+       -e 's/(char \*)uri->data/(const char *)ASN1_STRING_get0_data(uri)/'                              \
+       -e 's/uri->length)/ASN1_STRING_length(uri))/'                                                    \
+       -e 's|^/\* OpenSSL API 1.1.0+ does not include version methods \*/$|#if OPENSSL_VERSION_NUMBER >= 0x40000000L /* OpenSSL 4 removed the version-specific methods */\n#define OPENSSL_NO_SSL3\n#define OPENSSL_NO_SSL3_METHOD\n#define OPENSSL_NO_TLS1_METHOD\n#define OPENSSL_NO_TLS1_1_METHOD\n#define OPENSSL_NO_TLS1_2_METHOD\n#endif\n&|' Modules/_ssl.c
 
 # According to cmsdist, this is required to pick up our own version
 export LIBFFI_ROOT
