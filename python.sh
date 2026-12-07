@@ -48,7 +48,7 @@ prefer_system_replacement_specs:
 ---
 rsync -av --exclude '**/.git' $SOURCEDIR/ $BUILDDIR/
 # OpenSSL 4 has opaque ASN1_STRING types: use the accessors (available since OpenSSL 1.1.0)
-sed -i -e 's/name->d\.ip->length/ASN1_STRING_length(name->d.ip)/g'                                      \
+sed -i.deleteme -e 's/name->d\.ip->length/ASN1_STRING_length(name->d.ip)/g'                                      \
        -e 's/unsigned char \*p = name->d\.ip->data;/const unsigned char *p = ASN1_STRING_get0_data(name->d.ip);/' \
        -e 's/(char \*)uri->data/(const char *)ASN1_STRING_get0_data(uri)/'                              \
        -e 's/uri->length)/ASN1_STRING_length(uri))/'                                                    \
