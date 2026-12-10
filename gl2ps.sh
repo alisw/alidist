@@ -1,7 +1,7 @@
 package: gl2ps
 version: v1.4.2
 tag: "gl2ps_1_4_2"
-source: https://gitlab.onelab.info/gl2ps/gl2ps.git
+source: https://github.com/alisw/gl2ps.git
 license: LGPLv2+
 requires:
   - "opengl:(?!osx)"
