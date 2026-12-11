@@ -1,5 +1,5 @@
 package: Control
-version: "v1.51.0"
+version: "v1.52.0"
 requires:
   - Control-Core
   - Control-OCCPlugin

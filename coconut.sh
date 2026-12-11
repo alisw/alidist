@@ -1,6 +1,6 @@
 package: coconut
 version: "%(tag_basename)s"
-tag: "v1.51.0"
+tag: "v1.52.0"
 license: GPL-3.0
 build_requires:
   - golang
