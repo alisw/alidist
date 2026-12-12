@@ -1,13 +1,14 @@
 package: arrow
-version: "v25.0.0-alice"
-tag: apache-arrow-25.0.0-alice2
-source: https://github.com/alisw/arrow.git
+version: "v26.0.1-alice"
+tag: apache-arrow-26.0.1-alice1
+source: https://github.com/davidrohr/arrow.git
 requires:
   - boost
   - lz4
   - Clang
   - protobuf
   - utf8proc
+  - uriparser
   - OpenSSL:(?!osx)
   - xsimd
 license: Apache-2.0
@@ -51,6 +52,7 @@ __ZTTN4llvm*
 __ZGVN4llvm*
 EOF
     CMAKE_SHARED_LINKER_FLAGS="-Wl,-unexported_symbols_list,$PWD/no-llvm-symbols.txt"
+    CMAKE_OSX_SYSROOT=$(xcrun --show-sdk-path)
   ;;
   *)
     SONAME=so
@@ -74,11 +76,11 @@ mkdir -p ./src_tmp
 rsync -a --chmod=ug=rwX --exclude='**/.git' --delete --delete-excluded "$SOURCEDIR/" ./src_tmp/
 case $ARCHITECTURE in
   osx*)
-   # use compatible llvm@20 from brew, if available. This
+   # use compatible llvm@23 from brew, if available. This
    # must match the prefer_system_check in clang.sh
    CLANG_EXECUTABLE="${CLANG_REVISION:+$CLANG_ROOT/bin-safe/clang}"
-   if [[ -z "${CLANG_EXECUTABLE}" ]] && brew --prefix --installed llvm@20 > /dev/null 2>&1; then
-     CLANG_EXECUTABLE="$(brew --prefix llvm)@20/bin/clang"
+   if [[ -z "${CLANG_EXECUTABLE}" ]] && brew --prefix --installed llvm@23 > /dev/null 2>&1; then
+     CLANG_EXECUTABLE="$(brew --prefix llvm@23)/bin/clang"
    fi
    ;;
   *)
@@ -119,6 +121,7 @@ cmake ./src_tmp/cpp                                                             
       -DCMAKE_INSTALL_LIBDIR="lib"                                                                  \
       -DARROW_WITH_LZ4=ON                                                                           \
       ${RAPIDJSON_ROOT:+-DRapidJSON_ROOT="$RAPIDJSON_ROOT"}                                         \
+      ${URIPARSER_ROOT:+-Duriparser_ROOT="$URIPARSER_ROOT"}                                         \
       ${RE2_ROOT:+-DRE2_ROOT="$RE2_ROOT"}                                                           \
       ${PROTOBUF_ROOT:+-DProtobuf_LIBRARY="$PROTOBUF_ROOT/lib/libprotobuf.$SONAME"}                 \
       ${PROTOBUF_ROOT:+-DProtobuf_LITE_LIBRARY="$PROTOBUF_ROOT/lib/libprotobuf-lite.$SONAME"}       \
@@ -147,7 +150,8 @@ cmake ./src_tmp/cpp                                                             
       -DARROW_BUILD_STATIC=OFF                                                                      \
       -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON                                                        \
       ${GCC_TOOLCHAIN_REVISION:+-DGCC_TOOLCHAIN_ROOT="$(find "$GCC_TOOLCHAIN_ROOT/lib" -name crtbegin.o -exec dirname {} \;)"} \
-      -DCLANG_EXECUTABLE="$CLANG_EXECUTABLE"
+      -DCLANG_EXECUTABLE="$CLANG_EXECUTABLE"                                                        \
+      ${CMAKE_OSX_SYSROOT:+-DCMAKE_OSX_SYSROOT=${CMAKE_OSX_SYSROOT}}
 
 cmake --build . -- ${JOBS:+-j $JOBS} install
 find "$INSTALLROOT/share" -name '*-gdb.py' -exec mv {} "$INSTALLROOT/lib" \;
