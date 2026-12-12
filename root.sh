@@ -220,7 +220,7 @@ cmake $SOURCEDIR                                                                
       -Dbuiltin_davix=OFF                                                              \
       -Dbuiltin_fftw3=OFF                                                              \
       -Dbuiltin_lzma=OFF                                                               \
-      -Dtmva-sofie=ON                                                                  \
+      -Dtmva-sofie=OFF                                                                 \
       -Dtmva-gpu=OFF                                                                   \
       -Ddavix=OFF                                                                      \
       -Dunfold=ON                                                                      \
