@@ -1,6 +1,6 @@
 package: O2
 version: "%(tag_basename)s"
-tag: "daily-20261213-0000"
+tag: "daily-20261214-0000"
 requires:
   - abseil
   - arrow
