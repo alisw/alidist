@@ -3,6 +3,7 @@ version: "1.0"
 requires:
   - O2
   - ONNXRuntime
+  - SOFIE
   - gpu-system
 build_requires:
   - alibuild-recipe-tools
@@ -41,6 +42,9 @@ rm -Rf $BUILDDIR/gpu-test
 
 # Run the ONNXRuntime inference test installed by O2.
 "$O2_ROOT/share/test/onnxruntime-inference/run-ci-onnxruntime-inference-test.sh"
+
+# Run the SOFIE GPU inference test installed by O2.
+"$O2_ROOT/share/test/sofie-inference/run-ci-sofie-inference-test.sh"
 
 # Dummy modulefile
 mkdir -p $INSTALLROOT/etc/modulefiles
