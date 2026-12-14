@@ -14,6 +14,7 @@ requires:
   - protobuf
   - O2
   - fmt
+  - "ucx:(?!osx)"
 license: GPL-3.0
 build_requires:
   - CMake
