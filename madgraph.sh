@@ -1,7 +1,7 @@
 package: madgraph
 version: "%(tag_basename)s"
-tag: "v3.5.13"
-source: https://github.com/mg5amcnlo/mg5amcnlo
+tag: "v3.5.13-alice1"
+source: https://github.com/alisw/MadGraph
 requires:
   - Python-modules
   - curl
@@ -30,17 +30,29 @@ sed -i -E \
 # MadAnalysis5 fails to start on CVMFS, but it still works locally, so we install it anyway to allow users to run it if they
 # really want to. On CVMFS it creates a warning, but doesn't prevent MadGraph from running successfully.
 cd "$BUILDDIR"
+# The tools installed through HEPToolsInstaller now take their tarballs from the additional_packages folder
+# of the source repository (--<tool>_tarball) instead of downloading it, that's one of the reason why we now use our MadGraph fork. 
+# HEPToolsInstaller itself, RunningCoupling and QCDLoop are still downloaded as the --<tool>_tarball option is not available for them.
+PKGDIR="$BUILDDIR/additional_packages"
+ONELOOP_TARBALL=OneLOop-3.6.tgz
+NINJA_TARBALL=ninja-latest.tar.gz  # v1.2.1
+COLLIER_TARBALL=collier-1.2.9.tar.gz
+MADANALYSIS5_TARBALL=madanalysis5-1.11.0.tar.gz  # must contain madanalysis5-<HEPToolsInstaller MA5 version>/
+PY8INTERFACE_TARBALL=MG5aMC_PY8_interface_V1.3.tar.gz
+for tarball in "$ONELOOP_TARBALL" "$NINJA_TARBALL" "$COLLIER_TARBALL" "$MADANALYSIS5_TARBALL" "$PY8INTERFACE_TARBALL"; do
+  tar tzf "$PKGDIR/$tarball" > /dev/null || { echo "ERROR: $PKGDIR/$tarball is missing or not a valid tarball" >&2; exit 1; }
+done
 cat << EOF >> install.dat
 set lhapdf $LHAPDF_ROOT/bin/lhapdf-config
 set fastjet $FASTJET_ROOT/bin/fastjet-config
 set pythia8_path $PYTHIA_ROOT
-install oneloop
-install ninja
-install collier
+install oneloop --oneloop_tarball=$PKGDIR/$ONELOOP_TARBALL
+install ninja --ninja_tarball=$PKGDIR/$NINJA_TARBALL
+install collier --collier_tarball=$PKGDIR/$COLLIER_TARBALL
 install RunningCoupling
 install QCDLoop
-install MadAnalysis5 --with_zlib=$ZLIB_ROOT --with_fastjet=$FASTJET/lib
-install mg5amc_py8_interface
+install MadAnalysis5 --with_zlib=$ZLIB_ROOT --with_fastjet=$FASTJET/lib --madanalysis5_tarball=$PKGDIR/$MADANALYSIS5_TARBALL
+install mg5amc_py8_interface --mg5amc_py8_interface_tarball=$PKGDIR/$PY8INTERFACE_TARBALL
 EOF
 
 # MadGraph uses wget for non macOSx systems, but this might not be available.
@@ -135,6 +147,7 @@ rm -f MG5_debug  # log of the failed "install mg5amc_py8_interface" (rebuilt abo
 find HEPTools -name "*.log" -delete
 rm -rf HEPTools/oneloop/OneLOop*
 rm -rf HEPTools/collier/COLLIER*
+rm -rf additional_packages
 find QCDLoop -mindepth 1 -maxdepth 1 -not -name include -not -name lib -not -name share -exec rm -rf {} \;
 rm *.tgz
 rm vendor/*tar.gz
