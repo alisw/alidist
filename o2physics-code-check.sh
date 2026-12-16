@@ -58,9 +58,9 @@ LOGFILE="${BUILDDIR}/error-log.txt"
 CLANG_TIDY="${CLANG_ROOT}/bin-safe/clang-tidy"
 [[ -e .clang-tidy ]] && echo "Found configuration file: $O2PHYSICS_SRC/.clang-tidy"
 echo "Additional checks on command line: \"${O2PHYSICS_CHECKER_CHECKS=""}\""
-"$CLANG_TIDY" --list-checks --checks="$O2PHYSICS_CHECKER_CHECKS"
+"$CLANG_TIDY" -list-checks -checks="$O2PHYSICS_CHECKER_CHECKS"
 printf "%s\n" "${FILES_TO_CHECK[@]}" | xargs -r ${JOBS+-P $JOBS} -I{} \
-  "$CLANG_TIDY" -p "${BUILDDIR}" --checks="$O2PHYSICS_CHECKER_CHECKS" ${O2PHYSICS_CHECKER_FIX:+-fix} "{}" 2>&1 | tee "$LOGFILE" || true
+  "$CLANG_TIDY" -p "${BUILDDIR}" -header-filter= -checks="$O2PHYSICS_CHECKER_CHECKS" ${O2PHYSICS_CHECKER_FIX:+-fix} "{}" 2>&1 | tee "$LOGFILE" || true
 [[ -f "$LOGFILE" ]]
 
 # If issues were found, report them.
