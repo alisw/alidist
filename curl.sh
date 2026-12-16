@@ -22,7 +22,7 @@ sed -i.deleteme 's/CPPFLAGS="$CPPFLAGS $SSL_CPPFLAGS"/CPPFLAGS="$SSL_CPPFLAGS $C
 sed -i.deleteme 's/LDFLAGS="$LDFLAGS $SSL_LDFLAGS"/LDFLAGS="$SSL_LDFLAGS $LDFLAGS"/' m4/curl-openssl.m4
 
 autoreconf -fi
-./configure --prefix=$INSTALLROOT --disable-ldap ${OPENSSL_ROOT:+--with-ssl=$OPENSSL_ROOT} --disable-static --without-libpsl
+./configure --prefix=$INSTALLROOT --disable-ldap --with-openssl${OPENSSL_ROOT:+=$OPENSSL_ROOT} --disable-static --without-libpsl
 make ${JOBS:+-j$JOBS}
 make install
 
