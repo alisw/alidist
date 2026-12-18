@@ -1,6 +1,6 @@
 package: DataDistribution
 version: "%(tag_basename)s"
-tag: v1.6.11
+tag: v1.6.12
 source: https://github.com/AliceO2Group/DataDistribution
 requires:
   - "GCC-Toolchain:(?!osx)"
@@ -14,6 +14,7 @@ requires:
   - protobuf
   - O2
   - fmt
+  - "ucx:(?!osx)"
 license: GPL-3.0
 build_requires:
   - CMake
@@ -50,7 +51,7 @@ cmake $SOURCEDIR                                                \
       -Dprotobuf_MODULE_COMPATIBLE=ON                           \
       ${MONITORING_ROOT:+-DMonitoring_ROOT=$MONITORING_ROOT}    \
       ${PROTOBUF_ROOT:+-DProtobuf_ROOT=$PROTOBUF_ROOT}          \
-      ${UCX_ROOT:+-DUCX_DIR=${UCX_ROOT}}                        \
+      ${UCX_ROOT:+-DUCX_ROOT=${UCX_ROOT}}                       \
       -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
 cp ${BUILDDIR}/compile_commands.json ${INSTALLROOT}

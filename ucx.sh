@@ -17,7 +17,7 @@ source: https://github.com/openucx/ucx
 
 rsync -a --delete --exclude "**/.git" "${SOURCEDIR}"/ .
 ./autogen.sh
-./contrib/configure-release-mt --prefix="${INSTALLROOT}"     \
+CFLAGS="$CFLAGS -Wno-error" CXXFLAGS="$CXXFLAGS -Wno-error" ./contrib/configure-release-mt --prefix="${INSTALLROOT}"     \
                                --with-verbs                \
                                --with-rdmacm               \
                                --with-ib-hw-tm             \

@@ -1,6 +1,6 @@
 package: CMake
 version: "%(tag_basename)s"
-tag: "v4.1.4"
+tag: "v4.5.1"
 source: https://github.com/Kitware/CMake
 requires:
   - "OpenSSL:(?!osx)"
