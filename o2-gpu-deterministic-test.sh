@@ -50,15 +50,15 @@ fi
 # HACK to find O2 sources without depending on O2 as a dependency (and potentially building all of it as a consequence)
 O2_SOURCEDIR=${O2GPUCI_O2_SOURCEDIR:-}
 for SOURCE_CANDIDATE in "$WORK_DIR/../O2" "$ALIBUILD_CONFIG_DIR/../AliceO2"; do
-  if [[ -z $O2_SOURCEDIR && -f $SOURCE_CANDIDATE/GPU/GPUTracking/Standalone/CMakeLists.txt ]]; then
+  if [[ -z $O2_SOURCEDIR && -f $SOURCE_CANDIDATE/GPU/GPUStandalone/CMakeLists.txt ]]; then
     O2_SOURCEDIR=$SOURCE_CANDIDATE
   fi
 done
 if [[ -z $O2_SOURCEDIR && -d $WORK_DIR/SOURCES/O2 ]]; then
   O2_SOURCEDIR=$(find "$WORK_DIR/SOURCES/O2" -mindepth 2 -maxdepth 2 -type d \
-    -exec test -f '{}/GPU/GPUTracking/Standalone/CMakeLists.txt' \; -print -quit 2>/dev/null || true)
+    -exec test -f '{}/GPU/GPUStandalone/CMakeLists.txt' \; -print -quit 2>/dev/null || true)
 fi
-if [[ ! -f $O2_SOURCEDIR/GPU/GPUTracking/Standalone/CMakeLists.txt ]]; then
+if [[ ! -f $O2_SOURCEDIR/GPU/GPUStandalone/CMakeLists.txt ]]; then
   echo "O2-GPU-deterministic-test: could not find the O2 source tree." >&2
   echo "Set O2GPUCI_O2_SOURCEDIR to the AliceO2 checkout used for this build." >&2
   exit 1
@@ -124,7 +124,7 @@ echo "O2-GPU-deterministic-test: dataset ready at $DATA_DIR"
 
 pushd "$TEST_DIR"
 
-cp "$O2_SOURCEDIR/GPU/GPUTracking/Standalone/cmake/config.cmake" .
+cp "$O2_SOURCEDIR/GPU/GPUStandalone/cmake/config.cmake" .
 cat >> config.cmake <<'EoF'
 set(GPUCA_BUILD_EVENT_DISPLAY 0)
 set(GPUCA_DETERMINISTIC_MODE GPU)
@@ -157,7 +157,7 @@ standalone_configure() {
   rm -Rf "$STANDALONE_DIR/build" "$STANDALONE_DIR/install" "$STANDALONE_DIR/stamp"
   mkdir -p "$STANDALONE_DIR/build"
   cp config.cmake "$STANDALONE_DIR/build/"
-  cmake -S "$O2_SOURCEDIR/GPU/GPUTracking/Standalone" -B "$STANDALONE_DIR/build" -DCMAKE_INSTALL_PREFIX="$STANDALONE_DIR/install"
+  cmake -S "$O2_SOURCEDIR/GPU/GPUStandalone" -B "$STANDALONE_DIR/build" -DCMAKE_INSTALL_PREFIX="$STANDALONE_DIR/install"
 }
 standalone_build() {
   cmake --build "$STANDALONE_DIR/build" --target install -- ${JOBS:+-j $JOBS}
