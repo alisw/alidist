@@ -22,7 +22,7 @@ sed -i.deleteme 's/CPPFLAGS="$CPPFLAGS $SSL_CPPFLAGS"/CPPFLAGS="$SSL_CPPFLAGS $C
 sed -i.deleteme 's/LDFLAGS="$LDFLAGS $SSL_LDFLAGS"/LDFLAGS="$SSL_LDFLAGS $LDFLAGS"/' configure.ac
 
 ./buildconf
-./configure --prefix=$INSTALLROOT --disable-ldap ${OPENSSL_ROOT:+--with-ssl=$OPENSSL_ROOT} --disable-static
+./configure --prefix=$INSTALLROOT --disable-ldap --with-openssl${OPENSSL_ROOT:+=$OPENSSL_ROOT} --disable-static
 make ${JOBS:+-j$JOBS}
 make install
 
