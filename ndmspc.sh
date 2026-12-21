@@ -1,6 +1,6 @@
 package: ndmspc
 version: "%(tag_basename)s"
-tag: "v1.4.26"
+tag: "v1.4.27"
 requires:
   - ROOT
   - JAliEn-ROOT
