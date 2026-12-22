@@ -1,7 +1,7 @@
 package: XRootD
 version: "%(tag_basename)s"
-tag: "v6.2.2-alice1"
-source: https://github.com/alisw/xrootd
+tag: "v6.2.3"
+source: https://github.com/xrootd/xrootd
 license: LGPLv3
 requires:
   - "OpenSSL:(?!osx)"
