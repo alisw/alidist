@@ -10,10 +10,14 @@ env:
     pip == 25.0.1; python_version >= '3.8' and python_version < '3.9'
     pip == 26.0.1; python_version >= '3.9' and python_version < '3.10'
     pip == 26.2.1; python_version >= '3.10'
-    setuptools == 59.6.0; python_version < '3.12'
-    setuptools == 70.0.0; python_version >= '3.12'
-    wheel == 0.37.1; python_version < '3.12'
-    wheel == 0.42.0; python_version >= '3.12'
+    setuptools == 59.6.0; python_version < '3.9'
+    # 81.0.0 is the last setuptools with pkg_resources, which e.g. uproot
+    # 4.1.0 imports. Version 70.1 or later is needed by XRootD v6.
+    setuptools == 81.0.0; python_version >= '3.9'
+    packaging == 26.3; python_version >= '3.9' and python_version < '3.12'
+    packaging == 26.4; python_version >= '3.12'
+    wheel == 0.37.1; python_version < '3.9'
+    wheel == 0.48.0; python_version >= '3.9'
   PIP_REQUIREMENTS: |
     # This is a pip requirements file. For documentation see:
     # https://pip.pypa.io/en/stable/reference/requirements-file-format/
@@ -103,6 +107,15 @@ env:
 
     # readline is needed by alien.py (xjalienfs)
     gnureadline
+    # The other dependencies of alien.py (xjalienfs), which is installed with
+    # --no-deps: keep in sync with install_requires in its setup.py.
+    # requests is pinned above.
+    async-stagger >= 0.3.1; python_version >= '3.9'
+    humanfriendly; python_version >= '3.9'
+    pyOpenSSL >= 25.0.0; python_version >= '3.9'
+    rich; python_version >= '3.9'
+    websockets >= 15.0.0; python_version >= '3.9'
+    xmltodict; python_version >= '3.9'
 
 build_requires:
   - alibuild-recipe-tools
