@@ -1,5 +1,5 @@
 package: lhapdf-pdfsets
-version: "v%(year)s"
+version: "v2026"
 license: GPL-3.0
 build_requires:
   - lhapdf
