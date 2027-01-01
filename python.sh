@@ -32,7 +32,11 @@ prefer_system_replacement_specs:
   "python-brew3.*":
     version: "%(key)s"
     env:
-      PYTHON_ROOT: $(python3 -c 'import sysconfig; print(sysconfig.get_config_var("exec_prefix"))')
+      # sys.prefix, not sysconfig's exec_prefix: in a venv, the latter is the
+      # base installation up to Python 3.13 (the venv from 3.14 on). This file
+      # is sourced again by every package that requires Python, and putting
+      # the base installation's bin first in PATH would hide the venv's python3.
+      PYTHON_ROOT: $(python3 -c 'import sys; print(sys.prefix)')
       PYTHON_REVISION: ""
   "python3.*":
     version: "%(key)s"
