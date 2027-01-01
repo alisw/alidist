@@ -90,7 +90,15 @@ fi
 # only passes -L$FASTJET/lib. This ensures the linker can find CGAL and GMP.
 export LIBRARY_PATH="${CGAL_ROOT:+$CGAL_ROOT/lib:}${GMP_ROOT:+$GMP_ROOT/lib:}${LIBRARY_PATH:-}"
 
+# Temporary: the online package_info.dat lacks these entries (since 1 Jan 2027)
+MG_DL=http://madgraph.phys.ucl.ac.be/Downloads
+sed -i "/^#            path\['XXX'\] = 'YYY'$/a\\            path.update({'HEPToolsInstaller': '$MG_DL/HEPToolsInstaller/HEPToolsInstaller_V168.tar.gz', 'RunningCoupling': '$MG_DL/RunningCoupling.tgz', 'QCDLoop': '$MG_DL/qcdloop1-1.9.0.tar.gz'})" \
+  madgraph/interface/madgraph_interface.py
+grep -q "path.update({'HEPToolsInstaller'" madgraph/interface/madgraph_interface.py || { echo "ERROR: package URL patch did not apply" >&2; exit 1; }
+
 ./bin/mg5_aMC install.dat
+
+[ -f HEPTools/HEPToolsInstallers/HEPToolInstaller.py ] || { echo "ERROR: HEPToolsInstaller was not downloaded" >&2; exit 1; }
 
 # The Pythia8 1.3 interface for MadGraph does not compile against Pythia 8.318, and mg5_aMC does not
 # stop on that failure (shower=Pythia8 fails at runtime). A patch is applied to the interface source
