@@ -17,7 +17,9 @@ prefer_system: ".*"
 prefer_system_check: |
   # if we are in a virtualenv, assume people know what they are doing
   # and simply use the virtualenv recipe.
-  if [ ! -z $VIRTUAL_ENV ]; then
+  if [ -n "$VIRTUAL_ENV" ]; then
+    # Same condition as Python-modules: the python3 in PATH must be in a venv.
+    python3 -c 'import sys; sys.exit(sys.prefix == sys.base_prefix)' || exit 1
     echo "alibuild_system_replace: virtualenv"
     exit 0
   fi
@@ -40,8 +42,10 @@ prefer_system_replacement_specs:
           gnureadline || : ; }
 
       env ALIBUILD=1 SOURCE_DATE_EPOCH=0 \
-          python3 -m pip install --force-reinstall \
+          python3 -m pip install --force-reinstall --no-build-isolation --no-deps \
           "git+https://gitlab.cern.ch/jalien/xjalienfs.git@$PKG_VERSION"
+      # Its dependencies come from Python-modules (--no-deps): fail here if any is missing.
+      python3 -c 'import alienpy.alien'
       # We do not need anything else, because python is going to be in path
       # if we are inside a virtualenv so no need to pretend we know where
       # the correct python is.
@@ -52,6 +56,7 @@ prefer_system_replacement_specs:
     requires:
       - XRootD
       - AliEn-Runtime
+      - Python-modules
     build_requires:
       - alibuild-recipe-tools
 ---
@@ -61,10 +66,18 @@ prefer_system_replacement_specs:
 # works inside and outside a virtualenv, but unset VIRTUAL_ENV to make sure we
 # only depend on stuff we installed using our Python and Python-modules.
 
+# --no-build-isolation: build with the setuptools of Python-modules rather
+# than with whatever pip would fetch from PyPI into an isolated environment.
 env -u VIRTUAL_ENV ALIBUILD=1 SOURCE_DATE_EPOCH=0 \
-    python3 -m pip install --force-reinstall \
+    python3 -m pip install --force-reinstall --no-build-isolation --no-deps \
     --target="$INSTALLROOT/lib/python/site-packages" \
     "file://$SOURCEDIR"
+# --target ignores what is already installed, so with dependencies pip would
+# put its own copies of them here, shadowing (via PYTHONPATH) the versions
+# pinned in Python-modules. They come from Python-modules instead (--no-deps):
+# fail here if any is missing.
+PYTHONPATH="$INSTALLROOT/lib/python/site-packages${PYTHONPATH:+:$PYTHONPATH}" \
+    python3 -c 'import alienpy.alien'
 
 # Make sure all the tools use the correct python
 # By default, pip install --target installs binaries inside the given target dir

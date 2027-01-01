@@ -38,14 +38,16 @@ case $ARCHITECTURE in
     : "${OPENSSL_ROOT:=$(brew --prefix openssl@3)}" ;;
 esac
 
+mkdir -p srcdir
+rsync -a --delete --exclude '**/.git' $SOURCEDIR/ ./srcdir/
 if [[ "${ARCHITECTURE}" =~ ^slc7 ]]; then
-  mkdir -p srcdir
-  rsync -a --delete --exclude '**/.git' $SOURCEDIR/ ./srcdir/
-  sed -i 's/^.*LWS_HAVE_LINUX_IPV6_H.*$/set(LWS_HAVE_LINUX_IPV6_H 0)/' ./srcdir/CMakeLists.txt
-  SOURCEDIR2="./srcdir/"
-else
-  SOURCEDIR2="$SOURCEDIR"
+  sed -i.deleteme 's/^.*LWS_HAVE_LINUX_IPV6_H.*$/set(LWS_HAVE_LINUX_IPV6_H 0)/' ./srcdir/CMakeLists.txt
 fi
+# OpenSSL 4 has opaque ASN1_STRING types: use the accessors (available since OpenSSL 1.1.0)
+sed -i.deleteme -e 's/(const char \*)as->data/(const char *)ASN1_STRING_get0_data(as)/'                          \
+       -e 's/(const unsigned char \*)val->data/(const unsigned char *)ASN1_STRING_get0_data(val)/'      \
+       -e 's/val->length/ASN1_STRING_length(val)/' ./srcdir/lib/tls/openssl/openssl-x509.c
+SOURCEDIR2="./srcdir/"
 
 cmake $SOURCEDIR2                                                   \
       -GNinja                                                       \
